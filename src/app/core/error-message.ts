@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { z } from 'zod';
+import * as z from 'zod';
 
 const FALLBACK = 'Não foi possível concluir a operação.';
 const PLATFORM_OFF = 'Sistema desligado ou iniciando. Tente de novo em alguns minutos.';

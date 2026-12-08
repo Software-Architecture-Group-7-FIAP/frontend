@@ -1,6 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { Observable, map, tap } from 'rxjs';
-import { z } from 'zod';
+import * as z from 'zod';
 
 import { Api } from './api';
 

@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { z } from 'zod';
+import * as z from 'zod';
 
 import { Api } from '../../core/api';
 import { Field } from '../../shared/field';

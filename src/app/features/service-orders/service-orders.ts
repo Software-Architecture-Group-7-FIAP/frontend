@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, catchError, of, throwError } from 'rxjs';
-import { z } from 'zod';
+import * as z from 'zod';
 
 import { Api } from '../../core/api';
 import { optionalText, requiredText, wholeNumber } from '../../shared/inputs';

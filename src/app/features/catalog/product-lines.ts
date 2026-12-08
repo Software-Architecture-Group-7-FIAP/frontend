@@ -1,5 +1,5 @@
 import { Component, computed, input, output } from '@angular/core';
-import { z } from 'zod';
+import * as z from 'zod';
 
 import { Field } from '../../shared/field';
 import { requiredText, wholeNumber } from '../../shared/inputs';

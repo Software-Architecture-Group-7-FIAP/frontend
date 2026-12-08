@@ -1,6 +1,6 @@
 import { Component, computed, input, linkedSignal, output } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
-import { z } from 'zod';
+import * as z from 'zod';
 
 import { Field, textForm } from './field';
 

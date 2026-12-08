@@ -1,7 +1,7 @@
 import { HttpErrorResponse, HttpHeaders } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, catchError, map, switchMap, throwError } from 'rxjs';
-import { z } from 'zod';
+import * as z from 'zod';
 
 import { Api } from '../../core/api';
 

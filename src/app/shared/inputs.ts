@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import * as z from 'zod';
 
 /** Regras dos campos de formulário, com a mensagem mostrada na tela. */
 export function requiredText(message: string): z.ZodString {

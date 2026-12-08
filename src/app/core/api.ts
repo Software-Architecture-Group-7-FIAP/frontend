@@ -1,7 +1,7 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
-import { z } from 'zod';
+import * as z from 'zod';
 
 export type QueryParams = Record<string, string | number | boolean>;
 
