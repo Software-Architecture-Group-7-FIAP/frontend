@@ -1,14 +1,16 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { forkJoin, switchMap } from 'rxjs';
+import { Observable, forkJoin, switchMap } from 'rxjs';
 
 import { Action } from '../../core/action';
 import { PageLoad } from '../../core/page-load';
+import { Field } from '../../shared/field';
 import { PageState } from '../../shared/page-state';
 import { Plate } from '../../shared/plate';
+import { RecordForm } from '../../shared/record-form';
 import { ServiceOrder, ServiceOrdersApi } from '../service-orders/service-orders';
 import { Cars, CarsApi, carOf } from '../vehicles/cars';
-import { NEXT_STEP, NextStep, WorkshopApi, Execution } from './workshop';
+import { Execution, FailInput, NEXT_STEP, NextStep, WorkshopApi, failSchema } from './workshop';
 
 interface WorkshopData {
   readonly queue: readonly Execution[];
@@ -19,7 +21,7 @@ interface WorkshopData {
 /** Tablet da oficina: placa grande e um botão por carro, para usar de luva. */
 @Component({
   selector: 'app-workshop-page',
-  imports: [PageState, Plate, RouterLink],
+  imports: [PageState, Plate, RecordForm, RouterLink],
   providers: [Action, PageLoad],
   templateUrl: './workshop-page.html',
   styleUrl: './workshop-page.css',
@@ -29,6 +31,10 @@ export class WorkshopPage {
 
   protected readonly action = inject(Action);
   protected readonly load = inject<PageLoad<WorkshopData>>(PageLoad);
+  protected readonly failSchema = failSchema;
+  protected readonly failFields: readonly Field[] = [{ name: 'reason', label: 'O que impede?' }];
+  /** Carro com o formulário de "não dá para concluir" aberto. */
+  protected readonly failing = signal<number | undefined>(undefined);
   private readonly jobs = computed(() => {
     const { queue, orders, cars } = this.load.data() ?? { queue: [], orders: [], cars: new Map() };
     return queue.map((execution) => {
@@ -61,9 +67,21 @@ export class WorkshopPage {
   }
 
   protected advance(id: number, step: NextStep): void {
-    const updated = this.api.advance(id, step).pipe(switchMap(() => this.api.queue()));
-    this.action.run(updated, (queue) =>
-      this.load.data.update((data) => data && { ...data, queue }),
-    );
+    this.change(this.api.advance(id, step));
+  }
+
+  protected toggleFail(id: number): void {
+    this.failing.update((open) => (open === id ? undefined : id));
+  }
+
+  protected fail(id: number, body: FailInput): void {
+    this.change(this.api.fail(id, body));
+  }
+
+  private change(source: Observable<Execution>): void {
+    this.action.run(source.pipe(switchMap(() => this.api.queue())), (queue) => {
+      this.failing.set(undefined);
+      this.load.data.update((data) => data && { ...data, queue });
+    });
   }
 }

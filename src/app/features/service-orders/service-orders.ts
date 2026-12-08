@@ -5,7 +5,8 @@ import * as z from 'zod';
 
 import { Api } from '../../core/api';
 import { optionalText, requiredText } from '../../shared/inputs';
-import { ProductLine } from '../catalog/part-picker';
+import { ItemRequest } from '../catalog/items';
+import { productLineSchema } from '../catalog/part-picker';
 
 export const PRIORITIES = ['Baixa', 'Normal', 'Alta', 'Urgente'] as const;
 /** Estados que o ajuste administrativo pode corrigir. */
@@ -42,6 +43,8 @@ const orderSchema = z.object({
   finished_at: z.string().nullable(),
   created_at: z.string().nullable(),
   history: z.array(transitionSchema),
+  service_ids: z.array(z.string()),
+  products: z.array(productLineSchema),
 });
 
 const orderPageSchema = z.object({ items: z.array(orderSchema), total: z.number() });
@@ -80,7 +83,7 @@ export type ServiceOrder = z.infer<typeof orderSchema>;
 export type Saga = z.infer<typeof sagaSchema>;
 export type Priority = ServiceOrder['priority'];
 
-export interface OrderCreate {
+export interface OrderCreate extends ItemRequest {
   readonly vehicle_id: number;
   readonly customer_id: number;
   readonly priority: Priority;
@@ -93,11 +96,6 @@ export interface OrderFilter {
   readonly status: string;
   readonly isClosedIncluded: boolean;
   readonly page: number;
-}
-
-export interface BudgetRequest {
-  readonly service_ids: readonly string[];
-  readonly products: readonly ProductLine[];
 }
 
 const ENDED: readonly Saga['status'][] = ['COMPLETED', 'COMPENSATED'];
@@ -207,7 +205,7 @@ export class ServiceOrdersApi {
       );
   }
 
-  requestBudget(id: number, body: BudgetRequest): Observable<Saga> {
+  requestBudget(id: number, body: ItemRequest): Observable<Saga> {
     return this.api.send('POST', `${URL}/${id}/budget`, sagaSchema, body);
   }
 

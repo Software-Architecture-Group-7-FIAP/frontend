@@ -3,6 +3,7 @@ import { Observable } from 'rxjs';
 import * as z from 'zod';
 
 import { Api } from '../../core/api';
+import { requiredText } from '../../shared/inputs';
 
 const executionSchema = z.object({
   service_order_id: z.number(),
@@ -11,6 +12,9 @@ const executionSchema = z.object({
   queued_at: z.string(),
 });
 
+export const failSchema = z.object({ reason: requiredText('Informe o motivo.') });
+
+export type FailInput = z.infer<typeof failSchema>;
 export type Execution = z.infer<typeof executionSchema>;
 
 export interface NextStep {
@@ -36,5 +40,10 @@ export class WorkshopApi {
 
   advance(orderId: number, step: NextStep): Observable<Execution> {
     return this.api.send('POST', `${URL}/${orderId}/${step.path}`, executionSchema);
+  }
+
+  /** Devolve as peças ao estoque; a saga reembolsa o cliente e a OS volta ao diagnóstico. */
+  fail(orderId: number, body: FailInput): Observable<Execution> {
+    return this.api.send('POST', `${URL}/${orderId}/fail`, executionSchema, body);
   }
 }

@@ -5,61 +5,14 @@
     <app-plate [code]="car()?.plate ?? ''" [size]="132" />
   </div>
   <div class="columns">
-    <div class="col-main stack">
-      <fieldset>
-        <legend>Serviços</legend>
-        @for (service of data.services; track service.id) {
-          <label class="service" [class.picked]="isChosen(service.id)">
-            <input type="checkbox" [checked]="isChosen(service.id)" (change)="toggle(service.id)" />
-            <span class="name">
-              <span class="strong">{{ service.name }}</span>
-              <span class="muted small">{{ partsSummary(service, data.products) }}</span>
-            </span>
-            <span>{{ service.base_price | brl }}</span>
-          </label>
-        } @empty {
-          <p class="muted">
-            Nenhum serviço no catálogo. <a routerLink="/servicos">Cadastrar serviço</a>
-          </p>
-        }
-      </fieldset>
-      <section>
-        <h2>Peça avulsa</h2>
-        <app-part-picker [products]="data.products" (picked)="addPart($event)" />
-      </section>
-    </div>
+    <app-item-picker class="col-main" [catalog]="data" [(items)]="items" />
     <section class="panel col-side">
       <h2>Vai para o cliente</h2>
-      <ul class="rows">
-        @for (line of lines(); track line.key) {
-          <li class="split">
-            <span>
-              {{ line.label }}
-              @if (line.looseId; as id) {
-                <button
-                  class="link-btn"
-                  type="button"
-                  [attr.aria-label]="'Tirar ' + line.label"
-                  (click)="removePart(id)"
-                >
-                  Tirar
-                </button>
-              }
-            </span>
-            <span>{{ sumPrices([line]) | brl }}</span>
-          </li>
-        } @empty {
-          <li class="muted">Marque um serviço para começar.</li>
-        }
-      </ul>
-      <p class="split total" aria-live="polite">
-        <span>Total</span>
-        <strong>{{ sumPrices(lines()) | brl }}</strong>
-      </p>
+      <app-chosen-items [catalog]="data" [(items)]="items" />
       <button
         class="btn btn--big btn--wide"
         type="button"
-        [disabled]="lines().length === 0 || action.isBusy()"
+        [disabled]="isEmpty() || action.isBusy()"
         (click)="submit()"
       >
         Gerar orçamento

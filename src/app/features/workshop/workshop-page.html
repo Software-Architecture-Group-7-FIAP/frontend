@@ -30,6 +30,30 @@
               {{ step.label }}
             </button>
           }
+          <button
+            class="link-btn danger"
+            type="button"
+            [attr.aria-label]="'Não dá para concluir, ' + job.car.plate"
+            [attr.aria-expanded]="failing() === job.id"
+            (click)="toggleFail(job.id)"
+          >
+            Não dá para concluir
+          </button>
+          @if (failing() === job.id) {
+            <div>
+              <p class="muted">
+                As peças voltam ao estoque e o cliente recebe o dinheiro de volta.
+              </p>
+              <app-record-form
+                submitLabel="Encerrar reparo"
+                [fields]="failFields"
+                [schema]="failSchema"
+                [isSecondary]="true"
+                [isBusy]="action.isBusy()"
+                (saved)="fail(job.id, $event)"
+              />
+            </div>
+          }
         </section>
       } @empty {
         <p class="muted">Nenhum carro nos boxes.</p>
