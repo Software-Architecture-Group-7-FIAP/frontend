@@ -7,7 +7,8 @@ import { Api } from '../../core/api';
 
 const CPF_DIGITS = 11;
 const PAGE_SIZE = 100;
-const REFUSED_STATUSES = [400, 401, 403, 404, 422];
+/** Só estes vêm da lambda-auth por causa do CPF. 403 e 404 são do gateway: rota fora do ar. */
+const REFUSED_STATUSES = [401, 422];
 
 const tokenSchema = z.object({ access_token: z.string().min(1) });
 const ordersSchema = z.object({

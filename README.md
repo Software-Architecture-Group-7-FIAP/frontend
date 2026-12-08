@@ -50,9 +50,10 @@ Formulários e respostas da API são validados com Zod. As cores e medidas ficam
 
 ## Segurança
 
-- O token do funcionário fica no `sessionStorage` (some ao fechar a aba) e vale 60 minutos. Um cookie HttpOnly protegeria mais contra XSS, mas exigiria mudar os 3 serviços: risco aceito, reduzido pela CSP, que só permite scripts do próprio site.
+- O token do funcionário fica no `sessionStorage` (some ao fechar a aba) e vale 60 minutos (definido no `os-service`). Um cookie HttpOnly protegeria mais contra XSS, mas exigiria mudar os 3 serviços: risco aceito, reduzido pela CSP, que só permite scripts do próprio site.
 - O token do cliente não é guardado.
 - O bucket é privado; só o CloudFront lê.
+- A consulta por CPF em prod só funciona depois que o login do cliente é ligado no `k8s-infra` (`customer_auth_environments`). Até lá a tela mostra um erro, sem culpar o CPF.
 
 ## Desenvolvimento
 
@@ -66,7 +67,9 @@ pnpm check   # lint, formatação, tipos, testes (mínimo de 80% de cobertura) e
 
 ## CI/CD
 
-Todo PR roda o `pnpm check`, o `pnpm audit` das dependências que vão para o navegador e a validação do Terraform. Push em `develop` publica em hml e em `main` publica em prod, por OIDC, sem chave no GitHub.
+Todo PR roda o `pnpm check`, o `pnpm audit` das dependências que vão para o navegador e a validação do Terraform. Push em `develop` publica em hml e em `main` publica em prod, por OIDC, sem chave no GitHub. A role de cada ambiente só aceita o environment dele, e o environment `prod` só aceita a branch `main`.
+
+Arquivos fora do `index.html` vão com cache de 1 ano. Os do build têm hash no nome; se o `favicon.svg` mudar, troque o nome dele.
 
 A infraestrutura depende do `k8s-infra`, que publica a URL da API e o certificado no SSM. Aplicação pela pipeline: o merge em `develop` que muda o Terraform roda o `plan`, espera aprovação no environment `infra` e aplica exatamente aquele plano.
 
