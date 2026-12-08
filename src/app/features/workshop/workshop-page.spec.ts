@@ -34,6 +34,27 @@ describe('WorkshopPage', () => {
     expect(screen.getByText('Nenhum carro nos boxes.')).toBeTruthy();
   });
 
+  it('should end a repair that cannot be finished, with the reason', async () => {
+    const page = await open(WorkshopPage);
+    const { user, reply } = page;
+    await reply('GET', QUEUE, [at('Em reparo')]);
+    await replyCars(page);
+    await replyInShop(page, [orderIn('Em execução')]);
+    const toggle = await screen.findByRole('button', { name: 'Não dá para concluir, ABC1D23' });
+    await user.click(toggle);
+    await user.click(toggle);
+    expect(screen.queryByLabelText('O que impede?')).toBeNull();
+    await user.click(toggle);
+    await user.click(screen.getByRole('button', { name: 'Encerrar reparo' }));
+    expect(screen.getByRole('alert').textContent).toContain('Informe o motivo.');
+    await user.type(screen.getByLabelText('O que impede?'), 'bloco trincado');
+    await user.click(screen.getByRole('button', { name: 'Encerrar reparo' }));
+    const sent = await reply('POST', '/execution-service/executions/5/fail', at('Cancelada'));
+    expect(sent).toEqual({ reason: 'bloco trincado' });
+    await reply('GET', QUEUE, []);
+    expect(screen.getByText('Nenhum carro nos boxes.')).toBeTruthy();
+  });
+
   it('should show the queue when the order is unknown', async () => {
     const page = await open(WorkshopPage);
     await page.reply('GET', QUEUE, [at('Na fila')]);

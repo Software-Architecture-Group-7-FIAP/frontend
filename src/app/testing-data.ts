@@ -80,12 +80,19 @@ export function orderIn<Status extends string>(status: Status, type = 'workflow'
     finished_at: null,
     created_at: '2026-12-07T10:00:00Z',
     history: [{ ...entry, to_status: status, transition_type: type, reason: reason || null }],
+    service_ids: [],
+    products: [],
   };
 }
 
 export async function replyCars({ reply }: Screen): Promise<void> {
   await reply('GET', '/os-service/customers', [ana]);
   await reply('GET', '/os-service/vehicles', [uno]);
+}
+
+export async function replyCatalog({ reply }: Screen): Promise<void> {
+  await reply('GET', '/execution-service/services', [oilChange]);
+  await reply('GET', '/execution-service/products', [oilFilter]);
 }
 
 /** As OS na oficina vêm em duas chamadas: as abertas e as finalizadas. */

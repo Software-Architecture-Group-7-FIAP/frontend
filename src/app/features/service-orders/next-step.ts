@@ -19,6 +19,10 @@ function undone(saga: Saga, owner: string): NextStep {
   if (reason.startsWith('Orçamento recusado')) {
     return { title: `${firstName(owner)} recusou o orçamento`, note, isProblem: true };
   }
+  if (reason.startsWith('Reparo não concluído')) {
+    const title = 'O reparo não pôde ser concluído';
+    return { title, note: `${reason}. ${note}`, isProblem: true };
+  }
   return { title: 'Orçamento cancelado', note: `${reason}. ${note}`, isProblem: true };
 }
 
@@ -45,7 +49,7 @@ function withSaga(saga: Saga, order: ServiceOrder, owner: string): NextStep | un
     case 'AWAITING_APPROVAL':
       return {
         title: `${firstName(owner)} precisa aprovar e pagar`,
-        note: 'Mande o link do orçamento. Esta tela atualiza sozinha quando houver resposta.',
+        note: 'Enviamos o orçamento por e-mail. Se não chegar, copie o link e mande por outro canal.',
       };
     case 'PREPARING':
       return preparing(saga, owner);
@@ -77,14 +81,14 @@ export function nextStep(order: ServiceOrder, saga: Saga | undefined, owner: str
         note: 'Com o mecânico definido, a OS passa para o diagnóstico.',
       };
     case 'Finalizada':
-      return { title: 'O carro está pronto', note: `Avise ${firstName(owner)} e entregue.` };
+      return { title: 'O carro está pronto', note: `Avisamos ${firstName(owner)} por e-mail.` };
     case 'Entregue':
       return { title: 'Carro entregue', note: 'Esta OS está encerrada.' };
     case 'Em diagnóstico':
       return (
         fromSaga ?? {
           title: 'Monte o orçamento',
-          note: 'Escolha os serviços e as peças. O cliente recebe um link para aprovar e pagar.',
+          note: 'Escolha os serviços e as peças. O cliente recebe por e-mail o link para aprovar e pagar.',
         }
       );
     default:

@@ -6,13 +6,29 @@
   margin-top: 32px;
 }
 
+.entry,
 form {
   display: flex;
-  flex: 1 1 320px;
   flex-direction: column;
   gap: 32px;
   min-width: 0;
+}
+
+.entry {
+  flex: 1 1 320px;
   max-width: 560px;
+}
+
+summary {
+  min-height: 44px;
+  align-content: center;
+  color: var(--green);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+details app-item-picker {
+  margin: 12px 0 24px;
 }
 
 aside {

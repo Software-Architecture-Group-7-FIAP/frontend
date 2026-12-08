@@ -44,6 +44,11 @@ describe('nextStep', () => {
       inStatus('Em diagnóstico', 'budget_rejected'),
       compensated('Orçamento recusado pelo cliente'),
     ],
+    [
+      'O reparo não pôde ser concluído',
+      refusedOrder,
+      compensated('Reparo não concluído: bloco trincado (orçamento: Reembolsado)'),
+    ],
     ['Orçamento cancelado', refusedOrder, compensated('Cancelado por admin: x')],
     ['O carro está pronto', inStatus('Finalizada'), withSaga({ status: 'COMPLETED' })],
     ['Carro entregue', inStatus('Entregue'), withSaga({ status: 'COMPLETED' })],
