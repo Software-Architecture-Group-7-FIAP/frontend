@@ -1,0 +1,126 @@
+.shell {
+  display: grid;
+  grid-template-columns: 216px minmax(0, 1fr);
+  min-height: 100dvh;
+}
+
+header {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  padding: 24px 12px;
+  overflow-y: auto;
+  background: var(--green-deep);
+  color: var(--surface);
+}
+
+.brand {
+  text-decoration: none;
+  display: block;
+  padding: 0 12px 24px;
+}
+
+.toggle {
+  display: none;
+}
+
+ul + ul {
+  margin-top: 20px;
+}
+
+nav a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin-bottom: 2px;
+  padding: 0 12px;
+  border-radius: 6px;
+  color: var(--surface);
+  text-decoration: none;
+}
+
+nav a:hover {
+  text-decoration: underline;
+}
+
+nav a.active {
+  background: var(--green-active);
+  font-weight: 600;
+}
+
+.user {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 12px 0;
+  color: #c3d8d0;
+  font-size: 15px;
+}
+
+.user button,
+.toggle {
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: var(--surface);
+  cursor: pointer;
+}
+
+.user button {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+header :focus-visible {
+  outline-color: var(--yellow);
+}
+
+main {
+  padding: 28px 32px 40px;
+}
+
+@media (max-width: 799px) {
+  .shell {
+    display: block;
+  }
+
+  header {
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    height: auto;
+    max-height: 100dvh;
+    padding: 8px 20px;
+  }
+
+  .brand {
+    display: flex;
+    padding: 0;
+  }
+
+  .toggle {
+    display: block;
+    font-weight: 600;
+  }
+
+  .menu {
+    display: none;
+    width: 100%;
+    padding: 8px 0;
+  }
+
+  .menu.open {
+    display: block;
+  }
+
+  nav a,
+  .user {
+    padding-inline: 8px;
+  }
+
+  main {
+    padding: 24px 20px 40px;
+  }
+}

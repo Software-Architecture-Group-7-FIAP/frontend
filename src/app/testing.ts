@@ -15,8 +15,8 @@ export class Blank {}
 
 export const testProviders = [
   provideRouter([
-    { path: 'login', component: Blank },
-    { path: 'menu', component: Blank },
+    { path: '', pathMatch: 'full', component: Blank },
+    { path: '**', component: Blank },
   ]),
   provideHttpClient(withInterceptors([authInterceptor])),
   provideHttpClientTesting(),
@@ -38,17 +38,24 @@ export interface Screen {
   selector: 'app-test-host',
   imports: [NgComponentOutlet, NotificationList],
   template: `
-    <ng-container *ngComponentOutlet="page()" />
+    <ng-container *ngComponentOutlet="page(); inputs: pageInputs()" />
     <app-notification-list />
   `,
 })
 class TestHost {
   readonly page = input.required<Type<unknown>>();
+  readonly pageInputs = input<Record<string, unknown>>({});
 }
 
 /** Abre uma tela com a API falsa e a área de avisos. */
-export async function open(page: Type<unknown>): Promise<Screen> {
-  const { fixture } = await render(TestHost, { providers: testProviders, inputs: { page } });
+export async function open(
+  page: Type<unknown>,
+  pageInputs: Record<string, unknown> = {},
+): Promise<Screen> {
+  const { fixture } = await render(TestHost, {
+    providers: testProviders,
+    inputs: { page, pageInputs },
+  });
   const http = TestBed.inject(HttpTestingController);
   return {
     http,

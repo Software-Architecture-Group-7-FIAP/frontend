@@ -42,10 +42,10 @@ export type CustomerCreate = z.infer<typeof customerCreateSchema>;
 export type CustomerUpdate = z.infer<typeof customerUpdateSchema>;
 
 const NAME_FIELD: Field = { name: 'name', label: 'Nome' };
-export const DOCUMENT_FIELD: Field = { name: 'document', label: 'CPF ou CNPJ', size: 'medium' };
+export const DOCUMENT_FIELD: Field = { name: 'document', label: 'CPF ou CNPJ' };
 const CONTACT_FIELDS: readonly Field[] = [
   { name: 'email', label: 'E-mail', type: 'email' },
-  { name: 'phone', label: 'Telefone', size: 'medium' },
+  { name: 'phone', label: 'Telefone' },
   { name: 'address', label: 'Endereço' },
 ];
 export const CUSTOMER_UPDATE_FIELDS: readonly Field[] = [NAME_FIELD, ...CONTACT_FIELDS];

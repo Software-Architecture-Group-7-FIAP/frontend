@@ -3,6 +3,10 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import * as z from 'zod';
 
+// A CSP proíbe gerar código em tempo de execução, que o Zod usa como otimização. Fica aqui porque
+// precisa rodar antes do primeiro schema.
+z.config({ jitless: true });
+
 export type QueryParams = Record<string, string | number | boolean>;
 
 interface RequestOptions {

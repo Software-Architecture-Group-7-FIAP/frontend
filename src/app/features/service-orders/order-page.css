@@ -1,0 +1,33 @@
+.top {
+  margin-bottom: 8px;
+}
+
+.columns {
+  margin-top: 28px;
+}
+
+.fact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 52px;
+}
+
+h3 + app-budget-lines {
+  display: block;
+  margin-top: 8px;
+}
+
+.when {
+  flex-shrink: 0;
+}
+
+.rows {
+  margin-top: 8px;
+}
+
+aside app-record-form {
+  display: block;
+  margin: 8px 0 16px;
+}

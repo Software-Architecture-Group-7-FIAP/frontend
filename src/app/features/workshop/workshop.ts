@@ -21,7 +21,7 @@ export interface NextStep {
 export const NEXT_STEP: Readonly<Partial<Record<Execution['status'], NextStep>>> = {
   'Na fila': { path: 'diagnosis', label: 'Iniciar diagnóstico' },
   'Em diagnóstico': { path: 'repair', label: 'Iniciar reparo' },
-  'Em reparo': { path: 'finish', label: 'Finalizar' },
+  'Em reparo': { path: 'finish', label: 'Finalizar reparo' },
 };
 
 const URL = '/execution-service/executions';

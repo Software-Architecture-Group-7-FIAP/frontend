@@ -1,0 +1,40 @@
+<div class="shell">
+  <header>
+    <a class="brand" routerLink="/patio" aria-label="Oficina, início">
+      <app-plate code="OFICINA" [size]="132" />
+    </a>
+    <button
+      class="toggle"
+      type="button"
+      aria-controls="main-menu"
+      [attr.aria-expanded]="isOpen()"
+      (click)="isOpen.set(!isOpen())"
+    >
+      Menu
+    </button>
+    <div id="main-menu" class="menu" [class.open]="isOpen()">
+      <nav aria-label="Principal">
+        @for (group of groups; track $index) {
+          <ul>
+            @for (item of group; track item.path) {
+              <li>
+                <a
+                  [routerLink]="item.path"
+                  routerLinkActive="active"
+                  ariaCurrentWhenActive="page"
+                  (click)="isOpen.set(false)"
+                  >{{ item.label }}</a
+                >
+              </li>
+            }
+          </ul>
+        }
+      </nav>
+      <p class="user">
+        <span>{{ session.current()?.username }}</span>
+        <button type="button" (click)="logout()">Sair</button>
+      </p>
+    </div>
+  </header>
+  <main><router-outlet /></main>
+</div>

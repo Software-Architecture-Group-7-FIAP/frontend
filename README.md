@@ -21,14 +21,18 @@ flowchart LR
 
 Site e API ficam no mesmo endereço: não há CORS, e o mesmo build serve hml e prod.
 
-| Tela                                                                         | Serviço                      |
-| ---------------------------------------------------------------------------- | ---------------------------- |
-| Ordens de serviço: abertura, mecânico, orçamento, andamento da saga, entrega | `os-service`                 |
-| Clientes e veículos                                                          | `os-service`                 |
-| Fila da oficina: diagnóstico, reparo, finalização                            | `execution-service`          |
-| Serviços, produtos e estoque                                                 | `execution-service`          |
-| Orçamentos (consulta)                                                        | `billing-service`            |
-| Acompanhamento do cliente, por CPF                                           | `lambda-auth` e `os-service` |
+| Tela                                                         | O que faz                                                                      | Serviço                                 |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------ | --------------------------------------- |
+| Pátio (`/patio`)                                             | Carros na oficina: quem espera a recepção e a próxima ação, cliente, fila, box | `os-service`, `execution-service`       |
+| Fila da oficina (`/fila`)                                    | Tablet do mecânico: diagnóstico, reparo, finalização                           | `execution-service`                     |
+| Ordens de serviço (`/ordens`, `/ordens/nova`, `/ordens/:id`) | Abertura pela placa, andamento da saga, o que foi desfeito, entrega            | `os-service`                            |
+| Novo orçamento (`/ordens/:id/orcamento`)                     | Serviços e peças, com total na hora                                            | `execution-service` e `os-service`      |
+| Orçamentos (`/orcamentos`)                                   | Consulta                                                                       | `billing-service`                       |
+| Clientes (`/clientes`)                                       | Contato, documentos e carros                                                   | `os-service`                            |
+| Serviços e estoque (`/servicos`, `/estoque`)                 | Catálogo, entrada de peças e aviso de carro parado por falta de peça           | `execution-service` (aviso usa os três) |
+| Acompanhar (`/acompanhar`)                                   | O cliente vê a etapa do carro pelo CPF                                         | `lambda-auth` e `os-service`            |
+
+O pátio e a fila mostram até 100 OS abertas e 100 prontas, as mais recentes, e se atualizam quando a aba volta a aparecer.
 
 O cliente aprova e paga o orçamento na página do `billing-service`, pelo link que aparece na OS. A saga anda por mensagens; a tela da OS consulta o estado a cada 4 segundos, só enquanto a saga está ativa e a aba está visível.
 
@@ -37,12 +41,12 @@ O cliente aprova e paga o orçamento na página do `billing-service`, pelo link 
 ```
 src/app/
   core/       chamadas HTTP, sessão, avisos
-  shared/     formulário, lista e página reaproveitados
+  shared/     placa, faixa de etapas, formulário e estados de carregamento
   features/   uma pasta por tela, com API, validação e componente
 infra/terraform/   S3, CloudFront e roles de deploy
 ```
 
-Formulários e respostas da API são validados com Zod.
+Formulários e respostas da API são validados com Zod. As cores e medidas ficam em variáveis no `src/styles.css`; a fonte Barlow vai no build, porque a CSP bloqueia fontes de fora.
 
 ## Segurança
 

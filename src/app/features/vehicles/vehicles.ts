@@ -21,6 +21,15 @@ const vehicleSchema = z.object({
 const MIN_YEAR = 1900;
 const MAX_YEAR = 2100;
 
+export function normalizePlate(value: string): string {
+  return value.toUpperCase().replace(/[-\s]/g, '');
+}
+
+export const plateSchema = z
+  .string()
+  .transform(normalizePlate)
+  .pipe(z.string().regex(/^[A-Z]{3}\d[A-Z\d]\d{2}$/, 'Placa inválida.'));
+
 export const vehicleUpdateSchema = z.object({
   state: z
     .string()
@@ -34,30 +43,25 @@ export const vehicleUpdateSchema = z.object({
   year: wholeNumber('Ano inválido.', MIN_YEAR, MAX_YEAR),
 });
 export const vehicleCreateSchema = vehicleUpdateSchema.extend({
-  customer_id: wholeNumber('Selecione o cliente.', 1, Number.MAX_SAFE_INTEGER),
-  plate: z
-    .string()
-    .transform((value) => value.toUpperCase().replace(/[-\s]/g, ''))
-    .pipe(z.string().regex(/^[A-Z]{3}\d[A-Z\d]\d{2}$/, 'Placa inválida.')),
+  plate: plateSchema,
 });
 
 export type Vehicle = z.infer<typeof vehicleSchema>;
-export type VehicleCreate = z.infer<typeof vehicleCreateSchema>;
+export type VehicleInput = z.infer<typeof vehicleCreateSchema>;
+export type VehicleCreate = VehicleInput & { readonly customer_id: number };
 export type VehicleUpdate = z.infer<typeof vehicleUpdateSchema>;
 
-export const PLATE_FIELD: Field = {
-  name: 'plate',
-  label: 'Placa',
-  size: 'medium',
-  placeholder: 'ABC1D23',
-};
 export const VEHICLE_UPDATE_FIELDS: readonly Field[] = [
-  { name: 'brand', label: 'Marca', size: 'medium' },
-  { name: 'model', label: 'Modelo', size: 'medium' },
-  { name: 'color', label: 'Cor', size: 'medium' },
-  { name: 'year', label: 'Ano', type: 'number', size: 'small' },
-  { name: 'city', label: 'Cidade', size: 'medium' },
-  { name: 'state', label: 'UF', size: 'small', placeholder: 'SP' },
+  { name: 'brand', label: 'Marca' },
+  { name: 'model', label: 'Modelo' },
+  { name: 'color', label: 'Cor' },
+  { name: 'year', label: 'Ano', type: 'number' },
+  { name: 'city', label: 'Cidade' },
+  { name: 'state', label: 'UF', placeholder: 'SP' },
+];
+export const VEHICLE_CREATE_FIELDS: readonly Field[] = [
+  { name: 'plate', label: 'Placa', placeholder: 'ABC1D23' },
+  ...VEHICLE_UPDATE_FIELDS,
 ];
 
 const URL = '/os-service/vehicles';

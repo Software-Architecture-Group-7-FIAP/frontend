@@ -1,72 +1,69 @@
-import { DatePipe } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { switchMap } from 'rxjs';
+import { forkJoin, switchMap } from 'rxjs';
 
 import { Action } from '../../core/action';
-import { Execution, NEXT_STEP, NextStep, WorkshopApi } from './workshop';
+import { PageLoad } from '../../core/page-load';
+import { PageState } from '../../shared/page-state';
+import { Plate } from '../../shared/plate';
+import { ServiceOrder, ServiceOrdersApi } from '../service-orders/service-orders';
+import { Cars, CarsApi, carOf } from '../vehicles/cars';
+import { NEXT_STEP, NextStep, WorkshopApi, Execution } from './workshop';
 
+interface WorkshopData {
+  readonly queue: readonly Execution[];
+  readonly orders: readonly ServiceOrder[];
+  readonly cars: Cars;
+}
+
+/** Tablet da oficina: placa grande e um botão por carro, para usar de luva. */
 @Component({
   selector: 'app-workshop-page',
-  imports: [DatePipe, RouterLink],
-  providers: [Action],
-  template: `
-    <header class="navigation-block head-nav">
-      <div class="head-nav-left">
-        <a class="head-nav-icon" routerLink="/menu" aria-label="Voltar ao menu">&larr;</a>
-        <h1 class="head-nav-title">Fila da oficina</h1>
-      </div>
-      <button class="btn btn-secondary" type="button" [disabled]="action.isBusy()" (click)="load()">
-        Atualizar
-      </button>
-    </header>
-    <main class="queue">
-      <p class="note">Por prioridade e ordem de chegada.</p>
-      <ul class="line-list">
-        @for (execution of queue(); track execution.service_order_id) {
-          <li>
-            <span>
-              OS #{{ execution.service_order_id }}
-              <span class="badge">{{ execution.status }}</span>
-              <span class="badge">{{ execution.priority }}</span>
-              <span class="note">desde {{ execution.queued_at | date: 'dd/MM HH:mm' }}</span>
-            </span>
-            @if (nextStep[execution.status]; as step) {
-              <button
-                class="btn btn-primary"
-                type="button"
-                [disabled]="action.isBusy()"
-                [attr.aria-label]="step.label + ' da OS ' + execution.service_order_id"
-                (click)="advance(execution, step)"
-              >
-                {{ step.label }}
-              </button>
-            }
-          </li>
-        } @empty {
-          <li class="note">{{ action.isBusy() ? 'Carregando...' : 'Nenhuma OS na fila.' }}</li>
-        }
-      </ul>
-    </main>
-  `,
+  imports: [PageState, Plate, RouterLink],
+  providers: [Action, PageLoad],
+  templateUrl: './workshop-page.html',
+  styleUrl: './workshop-page.css',
 })
 export class WorkshopPage {
   private readonly api = inject(WorkshopApi);
 
   protected readonly action = inject(Action);
-  protected readonly queue = signal<readonly Execution[]>([]);
-  protected readonly nextStep = NEXT_STEP;
+  protected readonly load = inject<PageLoad<WorkshopData>>(PageLoad);
+  private readonly jobs = computed(() => {
+    const { queue, orders, cars } = this.load.data() ?? { queue: [], orders: [], cars: new Map() };
+    return queue.map((execution) => {
+      const order = orders.find(({ id }) => id === execution.service_order_id);
+      return {
+        ...execution,
+        id: execution.service_order_id,
+        car: carOf(cars, order?.vehicle_id ?? 0),
+        mechanic: order?.mechanic_name ?? 'sem mecânico',
+        step: NEXT_STEP[execution.status],
+      };
+    });
+  });
+  protected readonly inBoxes = computed(() =>
+    this.jobs().filter(({ status }) => status !== 'Na fila'),
+  );
+  protected readonly waiting = computed(() =>
+    this.jobs().filter(({ status }) => status === 'Na fila'),
+  );
 
   constructor() {
-    this.load();
+    this.load.start(
+      forkJoin({
+        queue: this.api.queue(),
+        orders: inject(ServiceOrdersApi).inShop(),
+        cars: inject(CarsApi).all(),
+      }),
+    );
+    this.load.refreshOnReturn();
   }
 
-  protected load(): void {
-    this.action.run(this.api.queue(), (queue) => this.queue.set(queue));
-  }
-
-  protected advance({ service_order_id: id }: Execution, step: NextStep): void {
+  protected advance(id: number, step: NextStep): void {
     const updated = this.api.advance(id, step).pipe(switchMap(() => this.api.queue()));
-    this.action.run(updated, (queue) => this.queue.set(queue));
+    this.action.run(updated, (queue) =>
+      this.load.data.update((data) => data && { ...data, queue }),
+    );
   }
 }

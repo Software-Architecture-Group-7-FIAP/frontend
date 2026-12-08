@@ -25,7 +25,7 @@ export const productUpdateSchema = z.object({
   description: optionalText,
 });
 export const productCreateSchema = productUpdateSchema.extend({
-  sku: requiredText('Informe o SKU.'),
+  sku: requiredText('Informe o código.'),
   initial_quantity: wholeNumber(INVALID_QUANTITY, 0, MAX_STOCK),
 });
 export const restockSchema = z.object({
@@ -38,16 +38,16 @@ export type ProductUpdate = z.infer<typeof productUpdateSchema>;
 
 export const PRODUCT_UPDATE_FIELDS: readonly Field[] = [
   { name: 'name', label: 'Nome' },
-  { name: 'unit_price', label: 'Preço unitário (R$)', size: 'medium' },
+  { name: 'unit_price', label: 'Preço (R$)', inputmode: 'decimal' },
   { name: 'description', label: 'Descrição' },
 ];
 export const PRODUCT_CREATE_FIELDS: readonly Field[] = [
-  { name: 'sku', label: 'SKU', size: 'medium' },
+  { name: 'sku', label: 'Código' },
   ...PRODUCT_UPDATE_FIELDS,
-  { name: 'initial_quantity', label: 'Estoque inicial', type: 'number', size: 'small' },
+  { name: 'initial_quantity', label: 'Estoque inicial', type: 'number' },
 ];
 export const RESTOCK_FIELDS: readonly Field[] = [
-  { name: 'quantity', label: 'Quantidade que chegou', type: 'number', size: 'small' },
+  { name: 'quantity', label: 'Quantidade que chegou', type: 'number' },
 ];
 
 const URL = '/execution-service/products';

@@ -1,0 +1,81 @@
+header {
+  padding: 40px max(24px, calc(50vw - 280px));
+  background: var(--green-deep);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 12px;
+}
+
+.bar button {
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: var(--surface);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.bar button:focus-visible {
+  outline-color: var(--yellow);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  max-width: 608px;
+  margin: 0 auto;
+  padding: 36px 24px 48px;
+}
+
+h1 + p {
+  margin-top: 8px;
+  font-size: 17px;
+}
+
+app-record-form {
+  --submit-flex: 1;
+}
+
+ol {
+  margin-top: 28px;
+}
+
+ol li {
+  display: flex;
+  align-items: center;
+  height: 48px;
+  margin-bottom: 4px;
+  padding-left: 18px;
+  border-left: 12px solid var(--future);
+  color: var(--muted);
+  font-size: 17px;
+}
+
+ol .done {
+  border-color: var(--green);
+  color: var(--ink);
+}
+
+ol .current {
+  height: 76px;
+  border-color: var(--yellow);
+  color: var(--ink);
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.rows {
+  margin-top: 8px;
+}
+
+a {
+  align-self: flex-start;
+  padding: 12px 0;
+  font-weight: 600;
+}
