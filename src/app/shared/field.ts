@@ -9,7 +9,7 @@ export interface Field {
   readonly name: string;
   readonly label: string;
   readonly type?: 'text' | 'email' | 'number' | 'password';
-  readonly size?: 'small' | 'medium' | 'big';
+  readonly inputmode?: 'numeric' | 'decimal' | 'tel';
   readonly placeholder?: string;
   readonly autocomplete?: string;
   /** Com opções, o campo vira uma lista de escolha. */
@@ -19,14 +19,20 @@ export interface Field {
 /** Os campos guardam texto; o schema Zod do formulário converte e valida. */
 export type TextForm = FormGroup<Record<string, FormControl<string>>>;
 
-export function textForm(names: readonly string[], values: object): TextForm {
+/** A API manda decimal com ponto; a tela mostra e aceita vírgula. */
+function toText(value: unknown, isDecimal: boolean): string {
+  const text = String(value ?? '');
+  return isDecimal ? text.replace('.', ',') : text;
+}
+
+export function textForm(fields: readonly Field[], values: object): TextForm {
   const initial = new Map<string, unknown>(Object.entries(values));
   return new FormGroup(
     Object.fromEntries(
-      names.map((name) => [
-        name,
-        new FormControl(String(initial.get(name) ?? ''), { nonNullable: true }),
-      ]),
+      fields.map(({ name, inputmode }) => {
+        const text = toText(initial.get(name), inputmode === 'decimal');
+        return [name, new FormControl(text, { nonNullable: true })];
+      }),
     ),
   );
 }

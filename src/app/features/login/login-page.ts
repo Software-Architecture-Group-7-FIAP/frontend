@@ -4,27 +4,60 @@ import { Router, RouterLink } from '@angular/router';
 import { Action } from '../../core/action';
 import { Credentials, Session, credentialsSchema } from '../../core/session';
 import { Field } from '../../shared/field';
+import { Plate } from '../../shared/plate';
 import { RecordForm } from '../../shared/record-form';
 
 @Component({
   selector: 'app-login-page',
-  imports: [RecordForm, RouterLink],
+  imports: [Plate, RecordForm, RouterLink],
   providers: [Action],
   template: `
-    <main class="card-page">
-      <div class="card">
-        <h1>Oficina Mecânica</h1>
-        <p>Acesse o painel da oficina</p>
+    <main>
+      <div class="brand"><app-plate code="OFICINA" size="min(680px, 80cqw)" /></div>
+      <div class="access">
+        <h1>Entre para ver o pátio</h1>
         <app-record-form
           [fields]="fields"
           [schema]="schema"
-          [submitLabel]="action.isBusy() ? 'Entrando...' : 'Entrar'"
+          [submitLabel]="action.isBusy() ? 'Entrando' : 'Entrar'"
           [isBusy]="action.isBusy()"
           (saved)="login($event)"
         />
-        <a class="card-link" routerLink="/acompanhar">Sou cliente: acompanhar minha OS</a>
+        <p>Seu carro está na oficina? <a routerLink="/acompanhar">Acompanhe pelo CPF</a></p>
       </div>
     </main>
+  `,
+  styles: `
+    main {
+      display: flex;
+      flex-wrap: wrap;
+      min-height: 100dvh;
+    }
+    .brand {
+      display: flex;
+      flex: 3 1 360px;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 0;
+      background: var(--green-deep);
+      container-type: inline-size;
+    }
+    .access {
+      display: flex;
+      flex: 2 1 360px;
+      flex-direction: column;
+      justify-content: center;
+      padding: 48px clamp(20px, 6vw, 88px);
+    }
+    app-record-form {
+      max-width: 380px;
+      margin: 28px 0 40px;
+      --field-min: 100%;
+      --submit-flex: 1;
+    }
+    a {
+      font-weight: 600;
+    }
   `,
 })
 export class LoginPage {
@@ -39,6 +72,6 @@ export class LoginPage {
   ];
 
   protected login(credentials: Credentials): void {
-    this.action.run(this.session.login(credentials), () => void this.router.navigate(['/menu']));
+    this.action.run(this.session.login(credentials), () => void this.router.navigate(['/patio']));
   }
 }

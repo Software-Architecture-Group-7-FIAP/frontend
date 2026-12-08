@@ -5,7 +5,8 @@ import * as z from 'zod';
 import { Api } from '../../core/api';
 import { Field } from '../../shared/field';
 import { decimalText, optionalText, requiredText } from '../../shared/inputs';
-import { ProductLine, productLineSchema } from './product-lines';
+import { Product } from '../products/products';
+import { ProductLine, productLineSchema } from './part-picker';
 
 const serviceSchema = z.object({
   id: z.string(),
@@ -28,10 +29,20 @@ export type ServiceInput = z.infer<typeof serviceInputSchema>;
 
 export const SERVICE_FIELDS: readonly Field[] = [
   { name: 'name', label: 'Nome' },
-  { name: 'base_price', label: 'Preço base (R$)', size: 'medium' },
-  { name: 'estimated_hours', label: 'Horas estimadas', size: 'small' },
+  { name: 'base_price', label: 'Mão de obra (R$)', inputmode: 'decimal' },
+  { name: 'estimated_hours', label: 'Tempo (horas)', inputmode: 'decimal' },
   { name: 'description', label: 'Descrição' },
 ];
+
+export function partsSummary(
+  { product_lines: lines }: WorkshopService,
+  products: readonly Product[],
+): string {
+  if (lines.length === 0) return 'Só mão de obra';
+  const names = new Map(products.map(({ id, name }) => [id, name]));
+  const parts = lines.map((line) => `${line.quantity} ${names.get(line.product_id) ?? 'peça'}`);
+  return `Inclui ${parts.join(', ')}`;
+}
 
 const URL = '/execution-service/services';
 

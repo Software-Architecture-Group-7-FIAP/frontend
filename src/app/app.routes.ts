@@ -12,12 +12,18 @@ export const routes: Routes = [
     loadComponent: () => import('./features/tracking/tracking-page').then((m) => m.TrackingPage),
   },
   {
+    path: 'fila',
+    canActivate: [requireSession],
+    loadComponent: () => import('./features/workshop/workshop-page').then((m) => m.WorkshopPage),
+  },
+  {
     path: '',
     canActivateChild: [requireSession],
+    loadComponent: () => import('./features/shell/shell').then((m) => m.Shell),
     children: [
       {
-        path: 'menu',
-        loadComponent: () => import('./features/menu/menu-page').then((m) => m.MenuPage),
+        path: 'patio',
+        loadComponent: () => import('./features/yard/yard-page').then((m) => m.YardPage),
       },
       {
         path: 'ordens',
@@ -25,9 +31,19 @@ export const routes: Routes = [
           import('./features/service-orders/service-orders-page').then((m) => m.ServiceOrdersPage),
       },
       {
-        path: 'fila',
+        path: 'ordens/nova',
         loadComponent: () =>
-          import('./features/workshop/workshop-page').then((m) => m.WorkshopPage),
+          import('./features/service-orders/new-order-page').then((m) => m.NewOrderPage),
+      },
+      {
+        path: 'ordens/:id',
+        loadComponent: () =>
+          import('./features/service-orders/order-page').then((m) => m.OrderPage),
+      },
+      {
+        path: 'ordens/:id/orcamento',
+        loadComponent: () =>
+          import('./features/service-orders/new-budget-page').then((m) => m.NewBudgetPage),
       },
       {
         path: 'orcamentos',
@@ -39,21 +55,16 @@ export const routes: Routes = [
           import('./features/customers/customers-page').then((m) => m.CustomersPage),
       },
       {
-        path: 'veiculos',
-        loadComponent: () =>
-          import('./features/vehicles/vehicles-page').then((m) => m.VehiclesPage),
-      },
-      {
         path: 'servicos',
         loadComponent: () => import('./features/catalog/catalog-page').then((m) => m.CatalogPage),
       },
       {
-        path: 'produtos',
+        path: 'estoque',
         loadComponent: () =>
           import('./features/products/products-page').then((m) => m.ProductsPage),
       },
-      { path: '', pathMatch: 'full', redirectTo: 'menu' },
+      { path: '', pathMatch: 'full', redirectTo: 'patio' },
     ],
   },
-  { path: '**', redirectTo: 'menu' },
+  { path: '**', redirectTo: 'patio' },
 ];

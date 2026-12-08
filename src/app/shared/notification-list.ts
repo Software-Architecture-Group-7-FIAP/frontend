@@ -12,18 +12,53 @@ import { Notifications } from '../core/notifications';
           [class]="'notification--' + item.level"
           [attr.role]="item.level === 'error' ? 'alert' : 'status'"
         >
-          <p class="notification__message">{{ item.message }}</p>
-          <button
-            class="notification__close"
-            type="button"
-            aria-label="Fechar aviso"
-            (click)="notifications.dismiss(item.id)"
-          >
-            &times;
+          <p>{{ item.message }}</p>
+          <button type="button" aria-label="Fechar aviso" (click)="notifications.dismiss(item.id)">
+            Fechar
           </button>
         </div>
       }
     </div>
+  `,
+  styles: `
+    .notifications {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: min(400px, calc(100vw - 40px));
+    }
+    .notification {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 8px 8px 8px 16px;
+      border-radius: 6px;
+      background: var(--ink);
+      color: var(--surface);
+    }
+    .notification--error {
+      background: var(--red);
+    }
+    p {
+      flex: 1;
+      overflow-wrap: anywhere;
+    }
+    button {
+      min-height: 44px;
+      padding: 0 8px;
+      border: 0;
+      background: none;
+      color: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:focus-visible {
+      outline-color: var(--yellow);
+    }
   `,
 })
 export class NotificationList {

@@ -1,0 +1,66 @@
+<main>
+  <div class="top">
+    <a class="brand" routerLink="/patio" aria-label="Oficina, início">
+      <app-plate code="OFICINA" [size]="132" />
+    </a>
+    <h1>Fila da oficina</h1>
+    <button class="btn btn--outline" type="button" (click)="load.reload()">Atualizar</button>
+    <a class="btn btn--outline" routerLink="/patio">Voltar ao pátio</a>
+  </div>
+  @if (load.data()) {
+    <h2>Nos boxes</h2>
+    <div class="boxes">
+      @for (job of inBoxes(); track job.id) {
+        <section class="panel">
+          <div class="car">
+            <app-plate [code]="job.car.plate" [size]="200" />
+            <div>
+              <div class="name">{{ job.car.name }}</div>
+              <div class="muted">{{ job.status }}, {{ job.mechanic }}</div>
+            </div>
+          </div>
+          @if (job.step; as step) {
+            <button
+              class="btn advance"
+              type="button"
+              [disabled]="action.isBusy()"
+              [attr.aria-label]="step.label + ', ' + job.car.plate"
+              (click)="advance(job.id, step)"
+            >
+              {{ step.label }}
+            </button>
+          }
+        </section>
+      } @empty {
+        <p class="muted">Nenhum carro nos boxes.</p>
+      }
+    </div>
+    <h2>Próximos</h2>
+    <ol>
+      @for (job of waiting(); track job.id) {
+        <li>
+          <span class="position">{{ $index + 1 }}</span>
+          <app-plate [code]="job.car.plate" [size]="148" />
+          <span class="name">{{ job.car.name }}</span>
+          <span [class]="job.priority === 'Urgente' ? 'wait' : 'muted'">{{ job.priority }}</span>
+          @if (job.step; as step) {
+            <button
+              class="btn btn--big"
+              type="button"
+              [class.btn--outline]="$index > 0"
+              [disabled]="action.isBusy()"
+              [attr.aria-label]="step.label + ', ' + job.car.plate"
+              (click)="advance(job.id, step)"
+            >
+              {{ step.label }}
+            </button>
+          }
+        </li>
+      } @empty {
+        <li class="muted">Nenhum carro na fila.</li>
+      }
+    </ol>
+  } @else {
+    <app-page-state [load]="load" />
+  }
+</main>

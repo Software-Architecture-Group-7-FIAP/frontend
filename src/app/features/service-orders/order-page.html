@@ -1,0 +1,203 @@
+@if (view(); as view) {
+  @let order = view.order;
+  <a class="back" routerLink="/ordens">Ordens de serviço</a>
+  <div class="top">
+    <h1>{{ view.car.name }} de {{ view.car.owner }}</h1>
+    <span class="muted">
+      OS {{ order.id }}, aberta em {{ order.created_at | date: "dd/MM 'às' HH:mm" }}
+    </span>
+  </div>
+  <app-lane [plate]="view.car.plate" [stage]="view.stage" />
+
+  <div class="columns">
+    <section class="panel col-main stack">
+      <div aria-live="polite">
+        <h2 [class.danger]="view.step.isProblem">{{ view.step.title }}</h2>
+        <p class="muted">{{ view.step.note }}</p>
+      </div>
+
+      @if (order.status === 'Recebida') {
+        <app-record-form
+          submitLabel="Definir mecânico"
+          [fields]="mechanicFields()"
+          [schema]="mechanicSchema"
+          [value]="order"
+          [isBusy]="action.isBusy()"
+          (saved)="assignMechanic($event)"
+        />
+      }
+      @if (view.approvalUrl; as url) {
+        <div class="actions">
+          <button class="btn" type="button" (click)="copyLink(url)">
+            Copiar link do orçamento
+          </button>
+          <a class="btn btn--outline" [href]="url" target="_blank" rel="noopener noreferrer"
+            >Ver como cliente</a
+          >
+        </div>
+      }
+      @if (view.canBudget) {
+        <div class="actions">
+          <a class="btn" [routerLink]="['/ordens', order.id, 'orcamento']">{{
+            view.undone.length ? 'Montar novo orçamento' : 'Montar orçamento'
+          }}</a>
+        </div>
+      }
+      @if (view.isShort) {
+        <div class="actions"><a class="btn" routerLink="/estoque">Repor peça</a></div>
+      }
+      @if (order.status === 'Finalizada') {
+        <div class="actions">
+          <button class="btn" type="button" [disabled]="action.isBusy()" (click)="deliver()">
+            Entregar carro
+          </button>
+        </div>
+      }
+
+      @if (view.undone.length) {
+        <section>
+          <h3>O que foi desfeito</h3>
+          <ol class="rows">
+            @for (item of view.undone; track item) {
+              <li>{{ item }}</li>
+            }
+          </ol>
+        </section>
+      } @else if (view.budget; as budget) {
+        <section>
+          <h3>Orçamento: {{ budget.status.toLowerCase() }}</h3>
+          <app-budget-lines [budget]="budget" />
+        </section>
+      }
+
+      @if (view.canCancel) {
+        <div>
+          <button
+            class="link-btn danger"
+            type="button"
+            [attr.aria-expanded]="panel() === 'cancel'"
+            (click)="toggle('cancel')"
+          >
+            Cancelar orçamento
+          </button>
+          @if (panel() === 'cancel') {
+            <app-record-form
+              submitLabel="Confirmar cancelamento"
+              [fields]="cancelFields"
+              [schema]="cancelSchema"
+              [isSecondary]="true"
+              [isBusy]="action.isBusy()"
+              (saved)="cancelBudget($event)"
+            />
+          }
+        </div>
+      }
+    </section>
+
+    <aside class="col-side stack">
+      <div>
+        <div class="fact">
+          <div>
+            <div class="muted small">Mecânico</div>
+            <div class="strong">{{ order.mechanic_name ?? 'A definir' }}</div>
+          </div>
+          @if (view.isOpen && order.status !== 'Recebida') {
+            <button
+              class="link-btn"
+              type="button"
+              aria-label="Trocar mecânico"
+              [attr.aria-expanded]="panel() === 'mechanic'"
+              (click)="toggle('mechanic')"
+            >
+              Trocar
+            </button>
+          }
+        </div>
+        @if (panel() === 'mechanic') {
+          <app-record-form
+            submitLabel="Salvar mecânico"
+            [fields]="mechanicFields()"
+            [schema]="mechanicSchema"
+            [value]="order"
+            [isSecondary]="true"
+            [isBusy]="action.isBusy()"
+            (saved)="assignMechanic($event)"
+          />
+        }
+        <div class="fact">
+          <div>
+            <div class="muted small">Prioridade</div>
+            <div class="strong">{{ order.priority }}</div>
+          </div>
+          @if (view.isOpen) {
+            <button
+              class="link-btn"
+              type="button"
+              aria-label="Mudar prioridade"
+              [attr.aria-expanded]="panel() === 'priority'"
+              (click)="toggle('priority')"
+            >
+              Mudar
+            </button>
+          }
+        </div>
+        @if (panel() === 'priority') {
+          <app-record-form
+            submitLabel="Salvar prioridade"
+            [fields]="priorityFields"
+            [schema]="prioritySchema"
+            [value]="order"
+            [isSecondary]="true"
+            [isBusy]="action.isBusy()"
+            (saved)="setPriority($event)"
+          />
+        }
+        @if (view.car.phone) {
+          <div class="fact">
+            <div>
+              <div class="muted small">Telefone</div>
+              <div class="strong">{{ view.car.phone }}</div>
+            </div>
+          </div>
+        }
+      </div>
+
+      <section>
+        <h2>Histórico</h2>
+        <ol class="rows">
+          @for (entry of view.history; track $index) {
+            <li class="split">
+              <span>{{ entry.to_status }}{{ entry.reason ? ': ' + entry.reason : '' }}</span>
+              <span class="muted small when">
+                {{ entry.occurred_at | date: 'dd/MM HH:mm' }},
+                {{ !entry.actor || entry.actor === 'saga' ? 'sistema' : entry.actor }}
+              </span>
+            </li>
+          }
+        </ol>
+        @if (view.canOverride) {
+          <button
+            class="link-btn"
+            type="button"
+            [attr.aria-expanded]="panel() === 'status'"
+            (click)="toggle('status')"
+          >
+            Corrigir status
+          </button>
+          @if (panel() === 'status') {
+            <app-record-form
+              submitLabel="Salvar status"
+              [fields]="overrideFields"
+              [schema]="overrideSchema"
+              [isSecondary]="true"
+              [isBusy]="action.isBusy()"
+              (saved)="overrideStatus($event)"
+            />
+          }
+        }
+      </section>
+    </aside>
+  </div>
+} @else {
+  <app-page-state [load]="load" />
+}

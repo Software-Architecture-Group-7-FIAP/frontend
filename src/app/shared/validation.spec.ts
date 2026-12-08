@@ -1,12 +1,11 @@
 import { customerCreateSchema, documentSchema } from '../features/customers/customers';
 import { productUpdateSchema, restockSchema } from '../features/products/products';
-import { mechanicSchema, orderCreateSchema } from '../features/service-orders/service-orders';
+import { mechanicSchema, prioritySchema } from '../features/service-orders/service-orders';
 import { cpfSchema } from '../features/tracking/tracking';
 import { vehicleCreateSchema } from '../features/vehicles/vehicles';
 import { decimalText, wholeNumber } from './inputs';
 
 const vehicle = {
-  customer_id: '7',
   plate: 'abc-1d23',
   state: 'sp',
   city: 'Campinas',
@@ -41,22 +40,18 @@ describe('form validation', () => {
 
   it('should normalize the vehicle', () => {
     expect(vehicleCreateSchema.parse(vehicle)).toMatchObject({
-      customer_id: 7,
       plate: 'ABC1D23',
       state: 'SP',
       year: 2010,
     });
   });
 
-  it.each([
-    { plate: 'AB12' },
-    { state: 'S' },
-    { year: '1800' },
-    { customer_id: '' },
-    { city: ' ' },
-  ])('should refuse the vehicle with %o', (change) => {
-    expect(vehicleCreateSchema.safeParse({ ...vehicle, ...change }).success).toBe(false);
-  });
+  it.each([{ plate: 'AB12' }, { state: 'S' }, { year: '1800' }, { city: ' ' }])(
+    'should refuse the vehicle with %o',
+    (change) => {
+      expect(vehicleCreateSchema.safeParse({ ...vehicle, ...change }).success).toBe(false);
+    },
+  );
 
   it('should clean documents and refuse the wrong size', () => {
     expect(documentSchema.parse({ document: '529.982.247-25' }).document).toBe('52998224725');
@@ -81,7 +76,7 @@ describe('form validation', () => {
     const product = { name: 'Filtro', unit_price: '10', description: '' };
     expect(productUpdateSchema.parse(product).description).toBeUndefined();
     expect(restockSchema.parse({ quantity: '5' }).quantity).toBe(5);
-    expect(orderCreateSchema.safeParse({ vehicle_id: '1', priority: '' }).success).toBe(false);
+    expect(prioritySchema.safeParse({ priority: '' }).success).toBe(false);
     expect(mechanicSchema.parse({ mechanic_name: 'João' })).toEqual({ mechanic_name: 'João' });
   });
 });

@@ -3,6 +3,7 @@ import { Observable } from 'rxjs';
 
 import { Action } from '../core/action';
 import { Notifications } from '../core/notifications';
+import { PageLoad } from '../core/page-load';
 
 interface Identified {
   readonly id: string | number;
@@ -16,13 +17,10 @@ export class Records<T extends Identified> {
   private readonly creating = signal(false);
 
   readonly action = inject(Action);
-  readonly items = signal<readonly T[]>([]);
+  readonly page = inject<PageLoad<readonly T[]>>(PageLoad);
+  readonly items = computed(() => this.page.data() ?? []);
   readonly isCreating = this.creating.asReadonly();
   readonly selected = computed(() => this.items().find(({ id }) => id === this.selection()));
-
-  load(source: Observable<readonly T[]>): void {
-    this.action.run(source, (items) => this.items.set(items));
-  }
 
   open(id: string | number): void {
     this.creating.set(false);
@@ -38,7 +36,7 @@ export class Records<T extends Identified> {
   save(source: Observable<T>, message: string): void {
     this.action.run(source, (saved) => {
       const isKnown = this.items().some(({ id }) => id === saved.id);
-      this.items.update((items) =>
+      this.page.data.update((items = []) =>
         isKnown ? items.map((item) => (item.id === saved.id ? saved : item)) : [...items, saved],
       );
       this.open(saved.id);

@@ -1,30 +1,44 @@
 import { screen } from '@testing-library/angular';
 
 import { open } from '../../testing';
+import { orderIn, replyCars, replyInShop } from '../../testing-data';
 import { WorkshopPage } from './workshop-page';
 
 const QUEUE = '/execution-service/executions/queue';
 const at = (status: string) => ({
   service_order_id: 5,
-  priority: 'Alta',
+  priority: 'Urgente',
   status,
   queued_at: '2026-12-07T10:00:00Z',
 });
 
 describe('WorkshopPage', () => {
-  it('should take the order from the queue to the end', async () => {
-    const { user, reply } = await open(WorkshopPage);
+  it('should take the car from the queue to the end', async () => {
+    const page = await open(WorkshopPage);
+    const { user, reply } = page;
     await reply('GET', QUEUE, [at('Na fila')]);
+    await replyCars(page);
+    await replyInShop(page, [orderIn('Aguardando início')]);
     const steps = [
       ['Iniciar diagnóstico', 'diagnosis', 'Em diagnóstico'],
       ['Iniciar reparo', 'repair', 'Em reparo'],
-      ['Finalizar', 'finish', 'Finalizada'],
+      ['Finalizar reparo', 'finish', 'Finalizada'],
     ] as const;
     for (const [label, path, next] of steps) {
-      await user.click(screen.getByRole('button', { name: `${label} da OS 5` }));
+      await user.click(await screen.findByRole('button', { name: `${label}, ABC1D23` }));
       await reply('POST', `/execution-service/executions/5/${path}`, at(next));
       await reply('GET', QUEUE, next === 'Finalizada' ? [] : [at(next)]);
+      if (next !== 'Finalizada') expect(screen.getByText(`${next}, João`)).toBeTruthy();
     }
-    expect(screen.getByText('Nenhuma OS na fila.')).toBeTruthy();
+    expect(screen.getByText('Nenhum carro na fila.')).toBeTruthy();
+    expect(screen.getByText('Nenhum carro nos boxes.')).toBeTruthy();
+  });
+
+  it('should show the queue when the order is unknown', async () => {
+    const page = await open(WorkshopPage);
+    await page.reply('GET', QUEUE, [at('Na fila')]);
+    await replyCars(page);
+    await replyInShop(page, []);
+    expect(await screen.findByText('SEM PLACA')).toBeTruthy();
   });
 });

@@ -80,7 +80,7 @@
             "watch": false,
             "coverage": true,
             "coverageInclude": ["src/app/**/*.ts"],
-            "coverageExclude": ["src/app/testing.ts"],
+            "coverageExclude": ["src/app/testing.ts", "src/app/testing-data.ts"],
             "coverageReporters": ["text", "lcovonly"],
             "coverageThresholds": {
               "statements": 80,
