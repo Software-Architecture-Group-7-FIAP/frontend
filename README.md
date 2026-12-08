@@ -68,11 +68,6 @@ pnpm check   # lint, formatação, tipos, testes (mínimo de 80% de cobertura) e
 
 Todo PR roda o `pnpm check`, o `pnpm audit` das dependências que vão para o navegador e a validação do Terraform. Push em `develop` publica em hml e em `main` publica em prod, por OIDC, sem chave no GitHub.
 
-A infraestrutura é aplicada à mão, depois do `k8s-infra` (que publica a URL da API e o certificado no SSM):
-
-```bash
-terraform -chdir=infra/terraform init
-terraform -chdir=infra/terraform apply
-```
+A infraestrutura depende do `k8s-infra`, que publica a URL da API e o certificado no SSM. Aplicação pela pipeline: o merge em `develop` que muda o Terraform roda o `plan`, espera aprovação no environment `infra` e aplica exatamente aquele plano.
 
 Os CNAMEs de `app` e `app-hml` ficam no Registro.br. O destino aparece no output `cname_targets`.
