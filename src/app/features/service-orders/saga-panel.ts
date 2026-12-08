@@ -30,11 +30,11 @@ import {
       }
     </dl>
     @if (isActive(saga()) && saga().approval_url; as url) {
-      <p class="note">
-        <a [href]="url" target="_blank" rel="noopener noreferrer"
+      <div class="button-list">
+        <a class="btn btn-primary" [href]="url" target="_blank" rel="noopener noreferrer"
           >Link do cliente: aprovar e pagar</a
         >
-      </p>
+      </div>
     }
     @if (isCancellable(saga())) {
       <app-record-form

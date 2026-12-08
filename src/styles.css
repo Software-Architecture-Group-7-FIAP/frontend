@@ -432,6 +432,15 @@ button.list-item {
   font-size: 0.85rem;
 }
 
+p.note {
+  margin-bottom: 0.75rem;
+}
+
+.button-list + app-record-form {
+  display: block;
+  margin-top: 1rem;
+}
+
 .form-error {
   margin: 0;
   padding: 0.75rem;
@@ -450,6 +459,7 @@ button.list-item {
 }
 
 .summary {
+  margin-bottom: 1rem;
   display: grid;
   grid-template-columns: max-content 1fr;
   gap: 0.5rem 1.25rem;
