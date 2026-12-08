@@ -67,7 +67,7 @@ pnpm check   # lint, formatação, tipos, testes (mínimo de 80% de cobertura) e
 
 ## CI/CD
 
-Todo PR roda o `pnpm check`, o `pnpm audit` das dependências que vão para o navegador e a validação do Terraform. Push em `develop` publica em hml e em `main` publica em prod, por OIDC, sem chave no GitHub. A role de cada ambiente só aceita o environment dele, e o environment `prod` só aceita a branch `main`.
+Todo PR roda o `pnpm check`, o `pnpm audit` das dependências que vão para o navegador e a validação do Terraform. Push em `develop` publica em hml e em `main` publica em prod, por OIDC, sem chave no GitHub. A role de cada ambiente só aceita o environment dele, e o environment `prod` só aceita a branch `main`. A `main` só aceita PR vindo da `develop` (check `from develop`), com 1 aprovação.
 
 Arquivos fora do `index.html` vão com cache de 1 ano. Os do build têm hash no nome; se o `favicon.svg` mudar, troque o nome dele.
 
