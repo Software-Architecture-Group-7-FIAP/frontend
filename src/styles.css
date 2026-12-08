@@ -1,0 +1,432 @@
+@import '@fontsource/barlow/latin-400.css';
+@import '@fontsource/barlow/latin-500.css';
+@import '@fontsource/barlow/latin-600.css';
+@import '@fontsource/barlow/latin-700.css';
+@import '@fontsource/barlow-condensed/latin-700.css';
+
+:root {
+  --floor: #e7ebea;
+  --surface: #ffffff;
+  --ink: #10211d;
+  --muted: #4d5d58;
+  --green: #0f5c46;
+  --green-deep: #0b3b2e;
+  --green-active: #1c6650;
+  --green-soft: #e1eee8;
+  --yellow: #f5c21b;
+  --red: #a8261c;
+  --blue: #1f3f9e;
+  --control: #74857f;
+  --line: #d3dad7;
+  --line-floor: #bfc9c5;
+  --future: #cbd4d0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--floor);
+  color: var(--ink);
+  font:
+    500 16px/1.4 Barlow,
+    sans-serif;
+}
+
+button,
+input,
+select {
+  color: inherit;
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: 34px;
+  line-height: 1.1;
+}
+
+h2 {
+  font-size: 20px;
+  line-height: 1.25;
+}
+
+h3 {
+  font-size: 17px;
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+ul,
+ol,
+dl,
+dd {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  margin-bottom: 10px;
+  padding: 0;
+  font-weight: 600;
+}
+
+a {
+  color: var(--green);
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  color: var(--green-deep);
+}
+
+input[type='checkbox'],
+input[type='radio'] {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--green);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.small {
+  font-size: 14px;
+}
+
+.strong {
+  font-weight: 600;
+}
+
+.danger {
+  color: var(--red);
+}
+
+/* Botões */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1.5px solid var(--green);
+  border-radius: 6px;
+  background: var(--green);
+  color: var(--surface);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.btn:hover {
+  border-color: var(--green-deep);
+  background: var(--green-deep);
+  color: var(--surface);
+}
+
+.btn--outline {
+  border-color: var(--control);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.btn--outline:hover {
+  border-color: var(--ink);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.btn--big {
+  min-height: 56px;
+  font-size: 18px;
+}
+
+.btn--wide {
+  width: 100%;
+}
+
+.btn:disabled,
+.link-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.link-btn {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--green);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.link-btn.danger {
+  color: var(--red);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Campos */
+.control {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1.5px solid var(--control);
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+.control--search {
+  width: min(100%, 240px);
+}
+
+.field-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--field-min, 220px)), 1fr));
+  gap: 18px 20px;
+}
+
+.form-error {
+  margin-top: 12px;
+  color: var(--red);
+  font-weight: 600;
+}
+
+.form-end .btn {
+  flex: var(--submit-flex, 0 1 auto);
+}
+
+.form-end {
+  margin-top: 20px;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+
+/* Páginas */
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin-bottom: 24px;
+}
+
+.top h1 {
+  margin-right: auto;
+}
+
+.back {
+  display: inline-block;
+  padding: 4px 0 12px;
+  font-weight: 600;
+}
+
+.columns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 28px;
+}
+
+.columns > * {
+  min-width: 0;
+}
+
+.col-main {
+  flex: 3 1 460px;
+}
+
+.col-half {
+  flex: 2 1 340px;
+}
+
+.col-side {
+  flex: 1 1 280px;
+}
+
+.panel {
+  padding: 24px;
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.wait {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--yellow);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Linhas separadas por fio, no painel branco ou no piso */
+.rows > li {
+  padding: 12px 0;
+  border-top: 1px solid var(--line-floor);
+}
+
+.panel .rows > li {
+  border-color: var(--line);
+}
+
+.split {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.total {
+  margin-top: 8px;
+  padding: 16px 0 20px;
+  border-top: 2px solid var(--ink);
+  font-weight: 700;
+}
+
+.total strong {
+  font-size: 28px;
+  line-height: 1;
+}
+
+/* Tabelas */
+.table-scroll {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+th {
+  padding: 0 12px 10px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+}
+
+td {
+  padding: 11px 12px;
+  border-top: 1px solid var(--line);
+}
+
+tr.selected td {
+  background: var(--green-soft);
+}
+
+.num {
+  text-align: right;
+}
+
+.row-btn,
+.row-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.row-btn:hover,
+.row-link:hover {
+  color: var(--green);
+  text-decoration: underline;
+}
+
+/* A segunda linha da célula encosta no botão, que é alto por causa do toque. */
+.row-btn + .small {
+  margin-top: -10px;
+}
+
+@media (max-width: 799px) {
+  h1 {
+    font-size: 28px;
+  }
+
+  .top .control--search {
+    order: 1;
+    width: 100%;
+  }
+
+  .panel {
+    padding: 20px;
+  }
+}

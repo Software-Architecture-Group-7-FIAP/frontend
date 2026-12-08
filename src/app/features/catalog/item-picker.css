@@ -1,0 +1,28 @@
+legend {
+  font-size: 20px;
+}
+
+h2 {
+  margin-bottom: 12px;
+}
+
+.service {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 60px;
+  padding: 8px 16px;
+  border-top: 1px solid var(--line-floor);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.picked {
+  background: var(--surface);
+}
+
+.name {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}

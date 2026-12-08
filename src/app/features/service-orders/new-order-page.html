@@ -1,0 +1,79 @@
+@if (load.data(); as data) {
+  <a class="back" routerLink="/patio">Pátio</a>
+  <h1>Qual carro chegou?</h1>
+  <div class="layout">
+    <div class="entry">
+      <form id="new-order" (submit)="create($event)">
+        <div>
+          <label class="sr-only" for="plate">Placa do carro</label>
+          <div class="plate">
+            <div class="band" aria-hidden="true"></div>
+            <input
+              id="plate"
+              maxlength="8"
+              autocomplete="off"
+              autocapitalize="characters"
+              spellcheck="false"
+              placeholder="ABC1D23"
+              [value]="plate()"
+              (input)="plate.set(box.value)"
+              #box
+            />
+          </div>
+          <p class="found" aria-live="polite">
+            @if (car(); as car) {
+              <span class="car">{{ car.detail }}</span>
+              <span class="muted">{{ car.owner }}</span>
+            } @else if (isUnknown()) {
+              <span class="car">Esta placa ainda não tem cadastro.</span>
+            } @else {
+              <span class="muted">Digite a placa para achar o carro.</span>
+            }
+          </p>
+        </div>
+        <fieldset>
+          <legend>Prioridade</legend>
+          <div class="priorities">
+            @for (option of priorities; track option) {
+              <label [class.picked]="option === priority()">
+                <input
+                  type="radio"
+                  name="priority"
+                  [checked]="option === priority()"
+                  (change)="priority.set(option)"
+                />
+                {{ option }}
+              </label>
+            }
+          </div>
+        </fieldset>
+      </form>
+      @if (data.catalog; as catalog) {
+        <details>
+          <summary>O cliente já pediu algum serviço ou peça?</summary>
+          <app-item-picker [catalog]="catalog" [(items)]="items" />
+          <app-chosen-items [catalog]="catalog" [(items)]="items" />
+        </details>
+      }
+      <button
+        class="btn btn--big"
+        type="submit"
+        form="new-order"
+        [disabled]="!car() || action.isBusy()"
+      >
+        Abrir OS
+      </button>
+    </div>
+    <aside>
+      <h2>Primeira vez na oficina?</h2>
+      <p class="muted">
+        Cadastre o cliente e o carro. O botão "Abrir OS" aparece ao lado do carro.
+      </p>
+      <a class="btn btn--outline" routerLink="/clientes" [queryParams]="{ novo: true }"
+        >Cadastrar cliente e carro</a
+      >
+    </aside>
+  </div>
+} @else {
+  <app-page-state [load]="load" />
+}

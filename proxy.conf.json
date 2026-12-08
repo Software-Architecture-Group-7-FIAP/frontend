@@ -1,0 +1,22 @@
+{
+  "/os-service": {
+    "target": "https://app-hml.oficina-workshop.com.br",
+    "secure": true,
+    "changeOrigin": true
+  },
+  "/billing-service": {
+    "target": "https://app-hml.oficina-workshop.com.br",
+    "secure": true,
+    "changeOrigin": true
+  },
+  "/execution-service": {
+    "target": "https://app-hml.oficina-workshop.com.br",
+    "secure": true,
+    "changeOrigin": true
+  },
+  "/auth": {
+    "target": "https://app-hml.oficina-workshop.com.br",
+    "secure": true,
+    "changeOrigin": true
+  }
+}

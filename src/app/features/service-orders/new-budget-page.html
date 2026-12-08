@@ -1,0 +1,24 @@
+@if (load.data(); as data) {
+  <a class="back" [routerLink]="['/ordens', data.order.id]">OS {{ data.order.id }}</a>
+  <div class="top">
+    <h1>Orçamento do {{ car()?.name }}</h1>
+    <app-plate [code]="car()?.plate ?? ''" [size]="132" />
+  </div>
+  <div class="columns">
+    <app-item-picker class="col-main" [catalog]="data" [(items)]="items" />
+    <section class="panel col-side">
+      <h2>Vai para o cliente</h2>
+      <app-chosen-items [catalog]="data" [(items)]="items" />
+      <button
+        class="btn btn--big btn--wide"
+        type="button"
+        [disabled]="isEmpty() || action.isBusy()"
+        (click)="submit()"
+      >
+        Gerar orçamento
+      </button>
+    </section>
+  </div>
+} @else {
+  <app-page-state [load]="load" />
+}
