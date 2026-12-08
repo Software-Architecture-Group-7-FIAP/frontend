@@ -97,12 +97,18 @@ describe('TrackingPage', () => {
     expect(screen.getByRole('heading', { name: 'Nenhum carro seu está na oficina' })).toBeTruthy();
   });
 
-  it('should not tell why the CPF was refused', async () => {
+  it.each([401, 422])('should not tell why the CPF was refused when it gets %i', async (status) => {
     const { reply } = await search();
-    await reply('POST', TOKEN_URL, { error: 'not_found' }, 404);
+    await reply('POST', TOKEN_URL, { error: 'refused' }, status);
     expect(screen.getByRole('alert').textContent).toContain(
       'CPF inválido ou sem cadastro ativo na oficina.',
     );
+  });
+
+  it('should not blame the CPF when the login route does not exist', async () => {
+    const { reply } = await search();
+    await reply('POST', TOKEN_URL, { message: 'Not Found' }, 404);
+    expect(screen.getByRole('alert').textContent).not.toContain('CPF');
   });
 
   it('should say the system is off', async () => {
