@@ -34,7 +34,7 @@ Site e API ficam no mesmo endereço: não há CORS, e o mesmo build serve hml e 
 
 O pátio e a fila mostram até 100 OS abertas e 100 prontas, as mais recentes, e se atualizam quando a aba volta a aparecer.
 
-O cliente aprova e paga o orçamento na página do `billing-service`, pelo link que recebe por e-mail e que também aparece na OS. A saga anda por mensagens; a tela da OS consulta o estado a cada 4 segundos, só enquanto a saga está ativa e a aba está visível.
+O cliente aprova e paga o orçamento na página do `billing-service`, pelo link que recebe por e-mail e que também aparece na OS. A saga anda por mensagens; a tela da OS consulta o estado a cada 4 segundos, só enquanto a saga está ativa e a aba está visível. Quando a saga muda, a tela baixa a lista de orçamentos e procura o da OS, porque o admin do `billing-service` ainda não tem consulta por OS. Serve no volume do desafio; a consulta por OS está no backlog.
 
 ## Estrutura
 
