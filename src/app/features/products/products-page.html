@@ -1,0 +1,108 @@
+@if (records.page.data(); as products) {
+  <div class="top">
+    <h1>Estoque</h1>
+    <button class="btn" type="button" (click)="records.startCreating()">Cadastrar peça</button>
+  </div>
+
+  @for (shortage of shortages(); track shortage.orderId) {
+    <section class="shortage">
+      <a [routerLink]="['/ordens', shortage.orderId]" [attr.aria-label]="'OS ' + shortage.orderId">
+        <app-plate [code]="shortage.car.plate" [size]="132" />
+      </a>
+      <div class="about">
+        <h2>O {{ shortage.car.name }} de {{ firstName(shortage.car.owner) }} está parado</h2>
+        <p>Ele continua sozinho assim que a peça entrar.</p>
+      </div>
+      @for (product of shortage.missing; track product.id) {
+        <button class="btn" type="button" (click)="records.open(product.id)">
+          Repor {{ product.name }}
+        </button>
+      }
+    </section>
+  }
+
+  <div class="columns">
+    <div class="panel col-main table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Peça</th>
+            <th class="num">Preço</th>
+            <th class="num">Reservadas</th>
+            <th class="num">Disponíveis</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (product of products; track product.id) {
+            <tr [class.selected]="product === records.selected()">
+              <td>
+                <button
+                  class="row-btn"
+                  type="button"
+                  [attr.aria-pressed]="product === records.selected()"
+                  (click)="records.open(product.id)"
+                >
+                  {{ product.name }}
+                </button>
+                <div class="muted small">{{ product.sku }}</div>
+              </td>
+              <td class="num">{{ product.unit_price | brl }}</td>
+              <td class="num">{{ product.reserved_quantity }}</td>
+              <td class="num">
+                <span class="free" [class.wait]="product.available_quantity === 0">{{
+                  product.available_quantity
+                }}</span>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td class="muted" colspan="4">Nenhuma peça cadastrada.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <section class="col-side stack">
+      @if (records.isCreating()) {
+        <h2>Nova peça</h2>
+        <app-record-form
+          submitLabel="Salvar peça"
+          [fields]="createFields"
+          [schema]="createSchema"
+          [isBusy]="records.action.isBusy()"
+          (saved)="create($event)"
+        />
+      } @else if (records.selected(); as product) {
+        <div>
+          <h2>{{ product.name }}</h2>
+          <p class="muted">{{ product.available_quantity }} disponíveis</p>
+        </div>
+        <app-record-form
+          submitLabel="Dar entrada"
+          [fields]="restockFields"
+          [schema]="restockSchema"
+          [value]="product"
+          [isBusy]="records.action.isBusy()"
+          (saved)="restock(product.id, $event.quantity)"
+        />
+        <section>
+          <h3>Dados da peça</h3>
+          <app-record-form
+            submitLabel="Salvar peça"
+            [fields]="updateFields"
+            [schema]="updateSchema"
+            [value]="product"
+            [isSecondary]="true"
+            [isBusy]="records.action.isBusy()"
+            (saved)="update(product.id, $event)"
+          />
+        </section>
+      } @else {
+        <p class="muted">Escolha uma peça para dar entrada ou editar.</p>
+      }
+    </section>
+  </div>
+} @else {
+  <app-page-state [load]="records.page" />
+}

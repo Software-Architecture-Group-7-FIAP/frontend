@@ -1,0 +1,40 @@
+.shortage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 24px;
+  margin-bottom: 24px;
+  padding: 20px 24px;
+  border-radius: 10px;
+  background: var(--yellow);
+}
+
+.shortage a {
+  text-decoration: none;
+}
+
+.shortage .btn {
+  border-color: var(--ink);
+  background: var(--ink);
+}
+
+.about {
+  flex: 1 1 280px;
+}
+
+table {
+  min-width: 480px;
+}
+
+.free {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.col-side {
+  padding-top: 24px;
+}
+
+h3 {
+  margin-bottom: 12px;
+}

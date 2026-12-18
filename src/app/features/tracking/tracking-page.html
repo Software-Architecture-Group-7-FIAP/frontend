@@ -1,0 +1,65 @@
+<main>
+  @if (result(); as result) {
+    <header class="bar">
+      <app-plate code="OFICINA" />
+      <button type="button" (click)="clear()">Outro CPF</button>
+    </header>
+    <div class="content" aria-live="polite">
+      @for (order of result.current; track order.id) {
+        <section>
+          <h1>{{ order.heading }}</h1>
+          <p class="muted">
+            OS {{ order.id }}, aberta em {{ order.created_at | date: 'dd/MM' }}.
+            @if (order.finished_at) {
+              O reparo terminou em {{ order.finished_at | date: "dd/MM 'às' HH:mm" }}.
+            } @else if (order.started_at) {
+              O reparo começou em {{ order.started_at | date: "dd/MM 'às' HH:mm" }}.
+            }
+          </p>
+          <ol aria-label="Etapas">
+            @for (name of stages; track name) {
+              <li
+                [class.done]="$index < order.stage"
+                [class.current]="$index === order.stage"
+                [attr.aria-current]="$index === order.stage ? 'step' : null"
+              >
+                {{ name }}
+              </li>
+            }
+          </ol>
+        </section>
+      } @empty {
+        <h1>Nenhum carro seu está na oficina</h1>
+      }
+      @if (result.past.length) {
+        <section>
+          <h2>Já entregues</h2>
+          <ul class="rows">
+            @for (order of result.past; track order.id) {
+              <li class="split">
+                <span>OS {{ order.id }}</span>
+                <span class="muted">aberta em {{ order.created_at | date: 'dd/MM/yyyy' }}</span>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    </div>
+  } @else {
+    <header class="brand"><app-plate code="OFICINA" [size]="240" /></header>
+    <div class="content">
+      <div>
+        <h1>Como está meu carro?</h1>
+        <p class="muted">Digite o CPF do cadastro na oficina.</p>
+      </div>
+      <app-record-form
+        [fields]="fields"
+        [schema]="schema"
+        [submitLabel]="action.isBusy() ? 'Consultando' : 'Ver andamento'"
+        [isBusy]="action.isBusy()"
+        (saved)="search($event.cpf)"
+      />
+      <a routerLink="/login">Trabalho na oficina</a>
+    </div>
+  }
+</main>

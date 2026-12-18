@@ -1,0 +1,73 @@
+.people {
+  max-height: calc(100dvh - 140px);
+  overflow-y: auto;
+}
+
+.people li {
+  border-top: 1px solid var(--line-floor);
+}
+
+.people button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  padding: 8px 16px;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.people button:focus-visible {
+  outline-offset: -3px;
+}
+
+.people button:hover .strong {
+  text-decoration: underline;
+}
+
+.people [aria-pressed='true'] {
+  background: var(--surface);
+}
+
+.detail {
+  flex: 3 1 480px;
+}
+
+.name {
+  font-size: 26px;
+}
+
+.rows {
+  margin-top: 12px;
+}
+
+.car {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+
+.about {
+  flex: 1 1 160px;
+}
+
+section section app-record-form {
+  display: block;
+  margin-top: 16px;
+}
+
+.link-btn {
+  margin-right: 10px;
+}
+
+@media (max-width: 799px) {
+  .people {
+    flex-basis: 100%;
+    max-height: 300px;
+  }
+}

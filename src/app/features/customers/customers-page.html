@@ -1,0 +1,155 @@
+@if (records.page.data()) {
+  <div class="top">
+    <h1>Clientes</h1>
+    <input
+      class="control control--search"
+      type="search"
+      aria-label="Buscar por nome, documento ou placa"
+      placeholder="Nome, documento ou placa"
+      (input)="search.set(box.value)"
+      #box
+    />
+    <button class="btn" type="button" (click)="records.startCreating()">Cadastrar cliente</button>
+  </div>
+  <div class="columns">
+    <ul class="col-side people">
+      @for (row of rows(); track row.customer.id) {
+        <li>
+          <button
+            type="button"
+            [attr.aria-pressed]="row.customer.id === records.selected()?.id"
+            (click)="records.open(row.customer.id)"
+          >
+            <span class="strong">{{ row.customer.name }}</span>
+            <span class="muted small">
+              {{ row.cars.length === 1 ? row.cars[0]?.plate : row.cars.length + ' carros' }}
+            </span>
+          </button>
+        </li>
+      } @empty {
+        <li class="muted">Nenhum cliente encontrado.</li>
+      }
+    </ul>
+
+    <section class="panel detail stack">
+      @if (records.isCreating()) {
+        <h2>Novo cliente</h2>
+        <app-record-form
+          submitLabel="Salvar cliente"
+          [fields]="createFields"
+          [schema]="createSchema"
+          [isBusy]="records.action.isBusy()"
+          (saved)="create($event)"
+        />
+      } @else if (records.selected(); as customer) {
+        <div>
+          <h2 class="name">{{ customer.name }}</h2>
+          <p class="muted">Cliente {{ customer.status.toLowerCase() }}</p>
+        </div>
+
+        <section>
+          <h2>Carros</h2>
+          <ul class="rows">
+            @for (car of cars(); track car.id) {
+              <li>
+                <div class="car">
+                  <app-plate [code]="car.plate" [size]="132" />
+                  <div class="about">
+                    <div class="strong">
+                      {{ car.brand }} {{ car.model }} {{ car.year }}, {{ car.color.toLowerCase() }}
+                    </div>
+                    <div class="muted small">{{ car.city }}, {{ car.state }}</div>
+                  </div>
+                  <button
+                    class="link-btn"
+                    type="button"
+                    [attr.aria-expanded]="panel() === car.id"
+                    (click)="toggle(car.id)"
+                  >
+                    Editar carro
+                  </button>
+                  <a
+                    class="btn btn--outline"
+                    routerLink="/ordens/nova"
+                    [queryParams]="{ veiculo: car.id }"
+                    >Abrir OS</a
+                  >
+                </div>
+                @if (panel() === car.id) {
+                  <app-record-form
+                    submitLabel="Salvar carro"
+                    [fields]="carUpdateFields"
+                    [schema]="carUpdateSchema"
+                    [value]="car"
+                    [isBusy]="records.action.isBusy()"
+                    (saved)="updateCar(car.id, $event)"
+                  />
+                }
+              </li>
+            }
+          </ul>
+          @if (cars().length) {
+            <button
+              class="link-btn"
+              type="button"
+              [attr.aria-expanded]="panel() === 'new-car'"
+              (click)="toggle('new-car')"
+            >
+              Cadastrar outro carro
+            </button>
+          }
+          @if (panel() === 'new-car') {
+            <app-record-form
+              submitLabel="Cadastrar carro"
+              [fields]="carCreateFields"
+              [schema]="carCreateSchema"
+              [isBusy]="records.action.isBusy()"
+              (saved)="createCar(customer, $event)"
+            />
+          }
+        </section>
+
+        <section>
+          <h2>Contato</h2>
+          <app-record-form
+            submitLabel="Salvar contato"
+            [fields]="updateFields"
+            [schema]="updateSchema"
+            [value]="customer"
+            [isSecondary]="true"
+            [isBusy]="records.action.isBusy()"
+            (saved)="update(customer.id, $event)"
+          />
+        </section>
+
+        <section>
+          <p class="muted">
+            {{ masked(customer) }}
+            <button
+              class="link-btn"
+              type="button"
+              [attr.aria-expanded]="panel() === 'document'"
+              (click)="toggle('document')"
+            >
+              Adicionar documento
+            </button>
+          </p>
+          @if (panel() === 'document') {
+            <app-record-form
+              submitLabel="Salvar documento"
+              [fields]="documentFields"
+              [schema]="documentSchema"
+              [isSecondary]="true"
+              [isBusy]="records.action.isBusy()"
+              (saved)="addDocument(customer.id, $event.document)"
+            />
+          }
+        </section>
+      } @else {
+        <p class="muted">Escolha um cliente para ver os carros e o contato.</p>
+      }
+    </section>
+  </div>
+} @else {
+  <app-page-state [load]="records.page" />
+}

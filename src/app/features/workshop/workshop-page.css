@@ -1,0 +1,82 @@
+main {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 24px 32px 40px;
+}
+
+.brand {
+  text-decoration: none;
+  display: flex;
+}
+
+.boxes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+  gap: 20px;
+  margin: 12px 0 32px;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.car {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+
+.name {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.advance {
+  min-height: 64px;
+  font-size: 20px;
+}
+
+li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line-floor);
+}
+
+li .name {
+  flex: 1 1 160px;
+}
+
+li .btn {
+  min-width: 200px;
+}
+
+.position {
+  width: 24px;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+@media (max-width: 799px) {
+  main {
+    padding: 16px 20px 40px;
+  }
+
+  .brand {
+    margin-right: auto;
+  }
+
+  h1,
+  .top button {
+    order: 1;
+  }
+
+  li .btn {
+    width: 100%;
+  }
+}
